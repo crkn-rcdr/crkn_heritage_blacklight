@@ -185,19 +185,27 @@ class CatalogController < ApplicationController
     #                       label: 'Materials',
     #                       sort: 'count', limit: 8, suggest: true, index_range: true
 
-    # Hierarchical Collections facet (uses slash-delimited paths in collectionen_path / collectionfr_path)
+    # HERITAGE-ONLY: Collections facet uses the same checkbox facet as Creator
+    # (checkboxes + "more »" modal + Apply button) instead of the base repo's
+    # hierarchical tree. Heritage 999$e/$f values are flat archival fonds/series
+    # titles (~2,900 distinct), and some contain a literal "/" in the title
+    # (e.g. "Canadian Parks Service Park/subject classification system"), which the
+    # hierarchy component wrongly split into a fake parent node.
+    # Do not overwrite during base -> Heritage cherry-picks (see heritage-customizations-inventory.md).
     config.add_facet_field 'collectionen_path',
-      label:  ->(_c) { I18n.t('blacklight.metadata.collection.label') },
-      component: Blacklight::Hierarchy::FacetFieldListComponent,
-      tag: 'tag_collectionen_path',
-      ex: 'tag_collectionen_path',
-      if: ->(context, _config, _facet = nil) { CatalogController.language_code_for(context) != 'fr' }
+                           label: ->(_c) { I18n.t('blacklight.metadata.collection.label') },
+                           component: CheckboxFacetComponent,
+                           tag: 'tag_collectionen_path',
+                           ex: 'tag_collectionen_path',
+                           if: ->(context, _config, _facet = nil) { CatalogController.language_code_for(context) != 'fr' },
+                           sort: 'count', limit: 8, suggest: true, index_range: true
     config.add_facet_field 'collectionfr_path',
-      label:  ->(_c) { I18n.t('blacklight.metadata.collection.label') },
-      component: Blacklight::Hierarchy::FacetFieldListComponent,
-      tag: 'tag_collectionfr_path',
-      ex: 'tag_collectionfr_path',
-      if: ->(context, _config, _facet = nil) { CatalogController.language_code_for(context) == 'fr' }
+                           label: ->(_c) { I18n.t('blacklight.metadata.collection.label') },
+                           component: CheckboxFacetComponent,
+                           tag: 'tag_collectionfr_path',
+                           ex: 'tag_collectionfr_path',
+                           if: ->(context, _config, _facet = nil) { CatalogController.language_code_for(context) == 'fr' },
+                           sort: 'count', limit: 8, suggest: true, index_range: true
     # Tell blacklight-hierarchy how to parse the field into a tree (use slash delimiter)
     # key is the field name prefix before the last underscore
     config.facet_display = {
